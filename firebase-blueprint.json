@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Faculty staff or finance officer profile registered via Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Full display name of staff member.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Institutional email address (PII).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "department": {
+          "type": "string",
+          "description": "Department or unit within Faculty of Communication Arts.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["staff", "finance"],
+          "description": "Access role assigned to user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "department", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Marker document granting Finance Admin review access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": ["uid", "label"]
+    },
+    "DisbursementClaim": {
+      "title": "DisbursementClaim",
+      "description": "Faculty disbursement / reimbursement claim record aligned with Chulalongkorn CommArts regulations and Timeline.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "docRefNo": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "docDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "advanceType": {
+          "type": "string",
+          "enum": ["revolving", "activity", "research_service"]
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectEndDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "fiscalYear": {
+          "type": "number"
+        },
+        "fiscalRound": {
+          "type": "string",
+          "enum": ["round_1", "round_2"]
+        },
+        "expenseMonth": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "rateClauseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "commitmentCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "categoryLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "meetingScope": {
+          "type": "string",
+          "enum": ["internal", "external", "na"]
+        },
+        "mealTimeOverlap": {
+          "type": "boolean"
+        },
+        "unitCount": {
+          "type": "number"
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "secondaryCount": {
+          "type": "number"
+        },
+        "requestedAmount": {
+          "type": "number"
+        },
+        "maxAllowedAmount": {
+          "type": "number"
+        },
+        "isWithinRateLimit": {
+          "type": "boolean"
+        },
+        "receiptIssuerType": {
+          "type": "string",
+          "enum": ["juristic", "individual", "none"]
+        },
+        "docsReceipt": {
+          "type": "boolean"
+        },
+        "docsIndividualIdCopy": {
+          "type": "boolean"
+        },
+        "docsInvitationAgenda": {
+          "type": "boolean"
+        },
+        "docsSignInSheet": {
+          "type": "boolean"
+        },
+        "submitDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 10
+        },
+        "deadlineDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "isOverdueRound": {
+          "type": "boolean"
+        },
+        "sapTCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "submitted", "verified", "recorded", "returned"]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "financeNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "ownerName",
+        "department",
+        "docRefNo",
+        "docDate",
+        "advanceType",
+        "projectTitle",
+        "projectEndDate",
+        "fiscalYear",
+        "fiscalRound",
+        "expenseMonth",
+        "rateClauseId",
+        "commitmentCode",
+        "categoryLabel",
+        "meetingScope",
+        "mealTimeOverlap",
+        "unitCount",
+        "unitLabel",
+        "secondaryCount",
+        "requestedAmount",
+        "maxAllowedAmount",
+        "isWithinRateLimit",
+        "receiptIssuerType",
+        "docsReceipt",
+        "docsIndividualIdCopy",
+        "docsInvitationAgenda",
+        "docsSignInSheet",
+        "submitDate",
+        "deadlineDate",
+        "isOverdueRound",
+        "sapTCode",
+        "status",
+        "notes",
+        "financeNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile records isolated by userId (contains PII email)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Finance admin authorization registry."
+    },
+    "/disbursements/{disbursementId}": {
+      "schema": { "$ref": "#/entities/DisbursementClaim" },
+      "description": "Disbursement claims collected across the faculty."
+    }
+  }
+}

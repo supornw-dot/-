@@ -1,0 +1,191 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.email is string && request.auth.token.email.lower() == 'suporn.w@chula.ac.th') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'department', 'role', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'department', 'role', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.department is string && data.department.size() <= 120 &&
+      data.role in ['staff', 'finance'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDisbursement(data, docId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'ownerName', 'department', 'docRefNo', 'docDate',
+        'advanceType', 'projectTitle', 'projectEndDate', 'fiscalYear', 'fiscalRound',
+        'expenseMonth', 'rateClauseId', 'commitmentCode', 'categoryLabel',
+        'meetingScope', 'mealTimeOverlap', 'unitCount', 'unitLabel', 'secondaryCount',
+        'requestedAmount', 'maxAllowedAmount', 'isWithinRateLimit',
+        'receiptIssuerType', 'docsReceipt', 'docsIndividualIdCopy',
+        'docsInvitationAgenda', 'docsSignInSheet', 'submitDate', 'deadlineDate',
+        'isOverdueRound', 'sapTCode', 'status', 'notes', 'financeNote',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'ownerId', 'ownerName', 'department', 'docRefNo', 'docDate',
+        'advanceType', 'projectTitle', 'projectEndDate', 'fiscalYear', 'fiscalRound',
+        'expenseMonth', 'rateClauseId', 'commitmentCode', 'categoryLabel',
+        'meetingScope', 'mealTimeOverlap', 'unitCount', 'unitLabel', 'secondaryCount',
+        'requestedAmount', 'maxAllowedAmount', 'isWithinRateLimit',
+        'receiptIssuerType', 'docsReceipt', 'docsIndividualIdCopy',
+        'docsInvitationAgenda', 'docsSignInSheet', 'submitDate', 'deadlineDate',
+        'isOverdueRound', 'sapTCode', 'status', 'notes', 'financeNote',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.id == docId &&
+      isValidId(data.ownerId) &&
+      data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120 &&
+      data.department is string && data.department.size() >= 1 && data.department.size() <= 120 &&
+      data.docRefNo is string && data.docRefNo.size() <= 60 &&
+      data.docDate is string && data.docDate.size() == 10 && data.docDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.advanceType in ['revolving', 'activity', 'research_service'] &&
+      data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 200 &&
+      data.projectEndDate is string && data.projectEndDate.size() <= 10 &&
+      data.fiscalYear is number && data.fiscalYear >= 2560 && data.fiscalYear <= 2650 &&
+      data.fiscalRound in ['round_1', 'round_2'] &&
+      data.expenseMonth is string && data.expenseMonth.size() == 7 && data.expenseMonth.matches('^\\d{4}-\\d{2}$') &&
+      data.rateClauseId is string && data.rateClauseId.size() >= 1 && data.rateClauseId.size() <= 48 && data.rateClauseId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.commitmentCode is string && data.commitmentCode.size() >= 1 && data.commitmentCode.size() <= 30 &&
+      data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 160 &&
+      data.meetingScope in ['internal', 'external', 'na'] &&
+      data.mealTimeOverlap is bool &&
+      data.unitCount is number && data.unitCount >= 0 && data.unitCount <= 100000 &&
+      data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 40 &&
+      data.secondaryCount is number && data.secondaryCount >= 0 && data.secondaryCount <= 10000 &&
+      data.requestedAmount is number && data.requestedAmount >= 0 && data.requestedAmount <= 10000000 &&
+      data.maxAllowedAmount is number && data.maxAllowedAmount >= 0 && data.maxAllowedAmount <= 10000000 &&
+      data.isWithinRateLimit is bool &&
+      data.receiptIssuerType in ['juristic', 'individual', 'none'] &&
+      data.docsReceipt is bool &&
+      data.docsIndividualIdCopy is bool &&
+      data.docsInvitationAgenda is bool &&
+      data.docsSignInSheet is bool &&
+      data.submitDate is string && data.submitDate.size() <= 10 &&
+      data.deadlineDate is string && data.deadlineDate.size() == 10 && data.deadlineDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.isOverdueRound is bool &&
+      data.sapTCode is string && data.sapTCode.size() <= 30 &&
+      data.status in ['draft', 'submitted', 'verified', 'recorded', 'returned'] &&
+      data.notes is string && data.notes.size() <= 500 &&
+      data.financeNote is string && data.financeNote.size() <= 500 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        (incoming().role == 'staff' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isOwner(userId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'department', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'department', 'role', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /disbursements/{disbursementId} {
+      allow get: if isValidId(disbursementId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(disbursementId) &&
+        isValidDisbursement(incoming(), disbursementId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status in ['draft', 'submitted'] &&
+        incoming().financeNote == '' &&
+        incoming().sapTCode == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(disbursementId) &&
+        isValidDisbursement(incoming(), disbursementId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'sapTCode', 'financeNote', 'submitDate', 'isOverdueRound', 'updatedAt'])) ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status in ['draft', 'returned'] &&
+            incoming().status in ['draft', 'submitted'] &&
+            incoming().financeNote == existing().financeNote &&
+            incoming().sapTCode == existing().sapTCode &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerName', 'department', 'docRefNo', 'docDate', 'advanceType', 'projectTitle', 'projectEndDate',
+              'fiscalYear', 'fiscalRound', 'expenseMonth', 'rateClauseId', 'commitmentCode', 'categoryLabel',
+              'meetingScope', 'mealTimeOverlap', 'unitCount', 'unitLabel', 'secondaryCount', 'requestedAmount',
+              'maxAllowedAmount', 'isWithinRateLimit', 'receiptIssuerType', 'docsReceipt', 'docsIndividualIdCopy',
+              'docsInvitationAgenda', 'docsSignInSheet', 'submitDate', 'deadlineDate', 'isOverdueRound', 'status',
+              'notes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(disbursementId) && (
+        (existing().ownerId == request.auth.uid && existing().status == 'draft') ||
+        isAdmin()
+      );
+    }
+  }
+}
